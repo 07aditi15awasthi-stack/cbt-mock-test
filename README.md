@@ -9,6 +9,7 @@ attempt a timed test, and view their results after
 submitting.
 
 ##Live Demo:
+https://07aditi15awasthi-stack.github.io/cbt-mock-test/
 
 
 ## Features
