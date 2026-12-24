@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBT Mock Test</title>
+<style>
+  :root { --ink: #14213d; --desk: #e6ebf1; --paper: #fff; --line: #c5cedb; --hl: #ffd23f; --muted: #556174; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; margin: 0; padding: 24px; background: var(--desk); color: var(--ink); line-height: 1.5; }
+  h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; }
+  p { color: var(--muted); }
+  [hidden] { display: none !important; }
+  .card { max-width: 760px; margin: 16px auto; background: var(--paper); padding: 24px; border: 1px solid var(--line); border-radius: 6px; }
+  #meta { margin: 0 0 8px; font-weight: 600; color: var(--muted); }
+  #qtext { margin: 0 0 16px; font-size: 20px; }
+  button { font: inherit; font-size: 15px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; }
+  button:hover:not(:disabled) { background: #f1f5f9; border-color: #9aa7ba; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; }
+  .opt { display: block; width: 100%; text-align: left; margin-bottom: 10px; padding: 12px 14px; }
+  .opt.chosen { background: var(--hl); border-color: var(--ink); font-weight: 600; }
+  .nav { display: flex; gap: 10px; margin-top: 20px; }
+  .nav .spacer { flex: 1; }
+  #msg { color: #b42318; font-weight: 600; }
+
+  /* Step 3: palette */
+  .layout { max-width: 1000px; margin: 16px auto; display: grid; grid-template-columns: 1fr 250px; gap: 16px; align-items: start; }
+  .layout .card { margin: 0; max-width: none; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  h3 { margin: 0 0 10px; font-size: 16px; }
+  .palsec { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .palsec-title { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .pal { position: relative; width: 38px; height: 38px; padding: 0; font-weight: 600; }
+  .pal.notans, .sw.notans { background: #fde2e0; border-color: #c0392b; }
+  .pal.answered, .sw.answered { background: #d1f0dc; border-color: #2e7d4f; }
+  .pal.marked, .sw.marked { background: #e4dcf7; border-color: #6b4fbb; }
+  .pal.marked.answered::after { content: ""; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #2e7d4f; }
+  .pal.current { outline: 3px solid var(--ink); outline-offset: 1px; }
+  .key { list-style: none; padding: 0; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .key li { margin-bottom: 4px; }
+  .sw { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; margin-right: 8px; vertical-align: -2px; }
+  #counts { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
+
+  /* Step 4: timer */
+  #timer { margin: 0 0 14px; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #timer.low { color: #b42318; }
+
+  /* Step 6: subject tabs and result page */
+  #tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  #tabs:empty { display: none; }
+  #tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #done .card { max-width: 900px; }
+  .big { font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; }
+  .good { color: #2e7d4f; font-weight: 600; }
+  .bad { color: #b42318; font-weight: 600; }
+</style>
+</head>
+<body>
+
+  <!-- Screen 1: choose the question file -->
+  <section id="start" class="card">
+    <h1>CBT Mock Test Engine</h1>
+    <p>Choose a question file (.json) to begin.</p>
+    <input type="file" id="file" accept=".json,application/json">
+    <p id="msg"></p>
+  </section>
+
+  <!-- Screen 2: the test -->
+  <section id="test" hidden>
+   <div class="layout">
+    <div class="card">
+      <h1 id="title"></h1>
+      <div id="tabs"></div>
+      <p id="meta"></p>
+      <h2 id="qtext"></h2>
+      <div id="opts"></div>
+      <div class="nav">
+        <button id="prev">Previous</button>
+        <button id="clear">Clear answer</button>
+        <button id="mark">Mark for review</button>
+        <span class="spacer"></span>
+        <button id="next" class="primary">Next</button>
+      </div>
+    </div>
+
+    <aside class="card">
+      <p id="timer"></p>
+      <h3>Question palette</h3>
+      <div id="palette"></div>
+      <p id="counts"></p>
+      <ul class="key">
+        <li><span class="sw"></span>Not visited</li>
+        <li><span class="sw notans"></span>Not answered</li>
+        <li><span class="sw answered"></span>Answered</li>
+        <li><span class="sw marked"></span>Marked for review</li>
+      </ul>
+      <button id="submit" class="primary" style="margin-top:14px;width:100%">Submit test</button>
+      <button style="margin-top:8px;width:100%" onclick="if (confirm('Abandon this test and choose another file?')) startOver()">Abandon test</button>
+    </aside>
+   </div>
+  </section>
+
+  <!-- Screen 3: after submit (the full result page comes in Step 6) -->
+  <section id="done" hidden>
+    <div class="card">
+      <h1>Result</h1>
+      <p id="doneMsg"></p>
+      <div id="summary"></div>
+      <button class="primary" onclick="startOver()">Take another test</button>
+    </div>
+    <div class="card">
+      <h3>By subject</h3>
+      <div id="bySubject" class="scroll"></div>
+    </div>
+    <div class="card">
+      <h3>Question by question</h3>
+      <div id="byQuestion" class="scroll"></div>
+    </div>
+    <div class="card">
+      <button onclick="startOver()">Choose another file</button>
+    </div>
+  </section>
+
+  <script>
+    // test  = the question file after it is loaded
+    // state = what the student has done so far: which question is open, and the chosen option of each
+    let test = null;
+    // answers[i] = chosen option number or null, visited[i] = was it opened, marked[i] = marked for review
+    // startTime = the moment the test began, durationMs = how long it lasts, submitted = is it over
+    // times[i] = milliseconds spent on question i, lastIdx/lastAt = which question is open and since when
+    const state = { current: 0, answers: [], visited: [], marked: [], startTime: 0, durationMs: 0, submitted: false,
+                    auto: false, times: [], lastIdx: 0, lastAt: 0 };
+
+    const elMsg = document.getElementById("msg");
+    const elPrev = document.getElementById("prev");
+    const elNext = document.getElementById("next");
+    const elMark = document.getElementById("mark");
+
+    // ----- Step 1: load the question file -----
+    document.getElementById("file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        checkFile(data);
+        test = data;
+        state.current = 0;
+        state.answers = data.questions.map(() => null);
+        state.visited = data.questions.map(() => false);
+        state.marked = data.questions.map(() => false);
+        state.times = data.questions.map(() => 0);
+        state.lastIdx = 0;
+        state.lastAt = Date.now();
+        state.auto = false;
+        document.getElementById("start").hidden = true;
+        document.getElementById("test").hidden = false;
+        document.getElementById("title").textContent = data.title || "Mock Test";
+        state.submitted = false;
+        state.durationMs = (Number(data.duration_minutes) || 30) * 60 * 1000;   // 30 minutes if the file has none
+        show();
+        startTimer();
+      } catch (err) {
+        elMsg.textContent = "Could not use this file: " + err.message;
+      }
+    });
+
+    // Stop early with a clear message if the file is wrong
+    function checkFile(d) {
+      if (!Array.isArray(d.questions) || d.questions.length === 0) {
+        throw new Error("the file has no questions.");
+      }
+      d.questions.forEach((q, i) => {
+        const ok = q.text && Array.isArray(q.options) && q.options.length >= 2 &&
+                   Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length;
+        if (!ok) throw new Error("question " + (i + 1) + " needs text, at least 2 options, and a valid answer number.");
+      });
+    }
+
+    // ----- Step 2: show one question -----
+    function show() {
+      const n = test.questions.length;
+      const q = test.questions[state.current];
+      state.visited[state.current] = true;
+      flushTime();                    // add the time spent on the question we are leaving
+      state.lastIdx = state.current;
+
+      document.getElementById("meta").textContent =
+        (q.subject ? q.subject + ", " : "") + "Question " + (state.current + 1) + " of " + n;
+      document.getElementById("qtext").textContent = q.text;
+
+      const box = document.getElementById("opts");
+      box.innerHTML = "";
+      q.options.forEach((text, i) => {
+        const b = document.createElement("button");
+        b.className = "opt" + (state.answers[state.current] === i ? " chosen" : "");
+        b.textContent = String.fromCharCode(65 + i) + ". " + text;   // 65 is "A"
+        b.onclick = () => { state.answers[state.current] = i; show(); };
+        box.appendChild(b);
+      });
+
+      elPrev.disabled = state.current === 0;
+      elNext.disabled = state.current === n - 1;
+      elMark.textContent = state.marked[state.current] ? "Unmark review" : "Mark for review";
+      drawTabs();
+      drawPalette();
+      saveProgress();
+    }
+
+    // ----- Step 3: question palette -----
+    // ----- Step 6: subject sections -----
+    function subjectOf(q) { return q.subject || "General"; }
+    function subjectList() { return [...new Set(test.questions.map(subjectOf))]; }
+
+    // Tabs above the question: click a subject to jump to its first question
+    function drawTabs() {
+      const box = document.getElementById("tabs");
+      box.innerHTML = "";
+      const subs = subjectList();
+      if (subs.length < 2) return;
+      const here = subjectOf(test.questions[state.current]);
+      subs.forEach(sub => {
+        const b = document.createElement("button");
+        b.textContent = sub;
+        if (sub === here) b.className = "on";
+        b.onclick = () => { state.current = test.questions.findIndex(q => subjectOf(q) === sub); show(); };
+        box.appendChild(b);
+      });
+    }
+
+    function drawPalette() {
+      const box = document.getElementById("palette");
+      box.innerHTML = "";
+      let answered = 0, notAnswered = 0, marked = 0, notVisited = 0;
+
+      subjectList().forEach(sub => {
+        const title = document.createElement("div");
+        title.className = "palsec-title";
+        title.textContent = sub;
+        const row = document.createElement("div");
+        row.className = "palsec";
+
+        test.questions.forEach((q, i) => {
+          if (subjectOf(q) !== sub) return;
+          let cls = "pal";
+          if (state.answers[i] !== null) { cls += " answered"; answered++; }
+          else if (state.visited[i]) { cls += " notans"; notAnswered++; }
+          else notVisited++;
+          if (state.marked[i]) { cls += " marked"; marked++; }
+          if (i === state.current) cls += " current";
+
+          const b = document.createElement("button");
+          b.className = cls;
+          b.textContent = i + 1;
+          b.onclick = () => { state.current = i; show(); };
+          row.appendChild(b);
+        });
+        box.append(title, row);
+      });
+
+      document.getElementById("counts").textContent =
+        "Answered " + answered + ", Not answered " + notAnswered +
+        ", Marked " + marked + ", Not visited " + notVisited;
+    }
+
+    elMark.onclick = () => {
+      state.marked[state.current] = !state.marked[state.current];
+      show();
+    };
+
+    // ----- Step 4: timer and submit -----
+    let timerId = null;
+
+    function startTimer() {
+      state.startTime = Date.now();   // remember WHEN the test began, instead of counting seconds down
+      clearInterval(timerId);
+      timerId = setInterval(tick, 250);
+      tick();
+      saveProgress();
+    }
+
+    // Runs 4 times a second: time left = total time - time already passed
+    function tick() {
+      const left = Math.max(0, state.durationMs - (Date.now() - state.startTime));
+      const total = Math.ceil(left / 1000);
+      const m = String(Math.floor(total / 60)).padStart(2, "0");
+      const s = String(total % 60).padStart(2, "0");
+      const el = document.getElementById("timer");
+      el.textContent = "Time left: " + m + ":" + s;
+      el.classList.toggle("low", left < 60000);   // turns red in the last minute
+      if (left === 0) submitTest(true);
+    }
+
+    function submitTest(auto) {
+      if (state.submitted) return;
+      clearInterval(timerId);
+      flushTime();                    // count the time on the last open question
+      state.submitted = true;
+      state.auto = auto;
+      saveProgress();
+      showDone();
+    }
+
+    // ----- Step 6: time per question and the result page -----
+    // Adds the time since the last check to the question that was open
+    function flushTime() {
+      const now = Date.now();
+      if (!state.submitted && state.times.length) {
+        state.times[state.lastIdx] = (state.times[state.lastIdx] || 0) + (now - state.lastAt);
+      }
+      state.lastAt = now;
+    }
+
+    function fmt(ms) {
+      const s = Math.round(ms / 1000);
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    // Makes text safe to put inside HTML
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function showDone() {
+      // Marking comes from the file: right answer gets "correct" marks, wrong gets "wrong" (usually negative)
+      const m = test.marking || {};
+      const pos = m.correct ?? 4, neg = m.wrong ?? -1;
+
+      const rows = test.questions.map((q, i) => {
+        const a = state.answers[i];
+        const status = a === null ? "Not attempted" : (a === q.answer ? "Correct" : "Wrong");
+        const marks = status === "Correct" ? pos : status === "Wrong" ? neg : 0;
+        return { n: i + 1, subject: subjectOf(q), a, right: q.answer, status, marks, ms: state.times[i] || 0 };
+      });
+
+      const count = (list, s) => list.filter(r => r.status === s).length;
+      const correct = count(rows, "Correct"), wrong = count(rows, "Wrong"), skipped = count(rows, "Not attempted");
+      const attempted = correct + wrong;
+      const score = correct * pos + wrong * neg;
+      const accuracy = attempted ? Math.round(correct / attempted * 1000) / 10 : 0;
+      const used = rows.reduce((sum, r) => sum + r.ms, 0);
+
+      document.getElementById("test").hidden = true;
+      document.getElementById("done").hidden = false;
+      document.getElementById("doneMsg").textContent =
+        state.auto ? "Time is up, so your test was submitted automatically." : "Your test was submitted.";
+
+      document.getElementById("summary").innerHTML =
+        "<div class='big'>" + score + " / " + rows.length * pos + "</div>" +
+        "<p>" + correct + " correct x " + pos + " + " + wrong + " wrong x (" + neg + ") = " + score + "</p>" +
+        "<p>Attempted " + attempted + " of " + rows.length + ", not attempted " + skipped +
+        ". Accuracy " + accuracy + "% (correct out of attempted). Time used " + fmt(used) + ".</p>";
+
+      // Table 1: one row per subject
+      let html = "<table><tr><th>Subject</th><th>Correct</th><th>Wrong</th><th>Not attempted</th><th>Score</th><th>Accuracy</th></tr>";
+      subjectList().forEach(sub => {
+        const r = rows.filter(x => x.subject === sub);
+        const c = count(r, "Correct"), w = count(r, "Wrong"), s = count(r, "Not attempted");
+        html += "<tr><td>" + esc(sub) + "</td><td>" + c + "</td><td>" + w + "</td><td>" + s + "</td><td>" +
+                (c * pos + w * neg) + "</td><td>" + (c + w ? Math.round(c / (c + w) * 1000) / 10 + "%" : "-") + "</td></tr>";
+      });
+      document.getElementById("bySubject").innerHTML = html + "</table>";
+
+      // Table 2: one row per question, with the time spent
+      const letter = n => n === null ? "-" : String.fromCharCode(65 + n);
+      html = "<table><tr><th>#</th><th>Subject</th><th>Your answer</th><th>Correct answer</th><th>Result</th><th>Marks</th><th>Time</th></tr>";
+      rows.forEach(r => {
+        const cls = r.status === "Correct" ? "good" : r.status === "Wrong" ? "bad" : "";
+        html += "<tr><td>" + r.n + "</td><td>" + esc(r.subject) + "</td><td>" + letter(r.a) + "</td><td>" + letter(r.right) +
+                "</td><td class='" + cls + "'>" + r.status + "</td><td>" + r.marks + "</td><td>" + fmt(r.ms) + "</td></tr>";
+      });
+      document.getElementById("byQuestion").innerHTML = html + "</table>";
+    }
+
+    // ----- Step 5: remember everything, so a refresh loses nothing -----
+    const KEY = "cbt-mock-test-progress";
+
+    // localStorage is the browser's small diary. We write the questions AND the student's state into it.
+    function saveProgress() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ test, state }));
+      } catch (err) {
+        // storage blocked or full: the test still works, it just cannot be restored
+      }
+    }
+
+    // Runs once when the page opens: is there an unfinished test in the diary?
+    function restoreProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        if (!saved || !saved.test || !saved.state) return;
+        test = saved.test;
+        Object.assign(state, saved.state);
+        document.getElementById("start").hidden = true;
+        document.getElementById("title").textContent = test.title || "Mock Test";
+        if (state.submitted) { showDone(); return; }
+        document.getElementById("test").hidden = false;
+        if (!state.times || !state.times.length) state.times = test.questions.map(() => 0);
+        state.lastIdx = state.current;
+        state.lastAt = Date.now();      // time while the page was closed is not counted to any question
+        show();
+        // Keep the ORIGINAL start time (do not call startTimer, it would reset the clock)
+        clearInterval(timerId);
+        timerId = setInterval(tick, 250);
+        tick();
+      } catch (err) {
+        // nothing usable saved: show the normal start screen
+      }
+    }
+
+    function startOver() {
+      clearInterval(timerId);
+      test = null;    // so the save-before-closing step below has nothing to save again
+      try { localStorage.removeItem(KEY); } catch (err) {}
+      location.reload();
+    }
+
+    document.getElementById("submit").onclick = () => {
+      const left = state.answers.filter(a => a === null).length;
+      if (confirm("Submit the test now? You have " + left + " unanswered question(s).")) submitTest(false);
+    };
+
+    function go(step) {
+      state.current += step;
+      show();
+    }
+
+    elPrev.onclick = () => go(-1);
+    elNext.onclick = () => go(1);
+    document.getElementById("clear").onclick = () => { state.answers[state.current] = null; show(); };
+
+    // Keyboard: arrows move between questions, keys 1-4 pick an option
+    document.addEventListener("keydown", (e) => {
+      if (!test || state.submitted) return;
+      if (e.key === "ArrowRight" && !elNext.disabled) go(1);
+      if (e.key === "ArrowLeft" && !elPrev.disabled) go(-1);
+      if (e.key === "m" || e.key === "M") elMark.click();
+      const n = Number(e.key);
+      if (n >= 1 && n <= test.questions[state.current].options.length) {
+        state.answers[state.current] = n - 1;
+        show();
+      }
+    });
+
+    // Just before a refresh or close, count the time on the open question and save
+    window.addEventListener("beforeunload", () => {
+      if (test) { flushTime(); saveProgress(); }
+    });
+
+    restoreProgress();   // when the page opens, bring back an unfinished test if there is one
+  </script>
+</body>
+</html>

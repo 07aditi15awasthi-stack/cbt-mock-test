@@ -1,0 +1,52 @@
+PROJECT PROMPT — CBT MOCK TEST
+================================================
+
+Hi! I am a beginner learning web development. Please help me make a simple computer-based multiple-choice test app called “CBT Mock Test.” Use basic HTML, CSS, and JavaScript. Explain things in easy words and small steps. Please create the full project files and tell me exactly how to open and use the app on my laptop. Keep the app's files and test data on my computer; do not upload them to a website or server.
+
+WHAT I WANT THE APP TO DO
+-------------------------
+1. When I open the app, let me choose a question paper file from my computer. The question paper will be a `.json` file.
+2. If the file is broken or missing important information, show me a simple helpful error message instead of a blank page.
+3. Show one multiple-choice question at a time. Let me choose an answer and move to the previous or next question.
+4. Add buttons to clear my answer and mark a question to review later.
+5. Show a question-number panel so I can jump to any question. Use different clear styles for questions I have not opened, opened but not answered, answered, marked for review, and the question I am currently viewing.
+6. If questions have subject names, group the question numbers by subject and let me jump to a subject.
+7. Add a countdown timer using the test duration. Make the timer stand out in the last minute. Submit the test automatically when the timer reaches zero.
+8. Before I submit early, ask me to confirm and tell me how many questions I have not answered. Add a separate “Abandon test” button that asks before it throws away the test.
+9. If I refresh the page by mistake, try to restore my answers, current question, review marks, and remaining time from the browser's local storage. Explain in the README that this saved progress belongs to this browser and is not automatically synced to another device.
+10. When I finish, show my score, maximum score, correct answers, wrong answers, skipped questions, accuracy, and time used. Also show results by subject and a question-by-question answer review.
+11. Let me choose another question file and start another test.
+
+QUESTION FILE EXAMPLE
+---------------------
+Please include a sample JSON question file and explain it simply. It can look like this:
+
+{
+  "title": "Sample Mock Test",
+  "duration_minutes": 10,
+  "marking": { "correct": 4, "wrong": -1 },
+  "questions": [
+    {
+      "subject": "Physics",
+      "text": "What is the SI unit of force?",
+      "options": ["Joule", "Newton", "Watt", "Pascal"],
+      "answer": 1
+    }
+  ]
+}
+
+Please explain that `answer: 1` means the second choice is correct because counting starts at zero in this file. A correct answer gets the listed correct marks, a wrong answer gets the listed wrong marks, and a skipped question gets zero. If a setting is missing, choose a sensible default and tell me what it is.
+
+MAKE IT EASY TO USE
+-------------------
+Make the page neat and easy to read on both a laptop and a phone. Make the answer buttons large enough to tap. Make the timer and question numbers easy to see. Use text or symbols as well as colors so I can understand question states. Add keyboard focus styles and clear labels so the app is accessible.
+
+FILES AND HELP
+--------------
+Please give me:
+- The complete app files.
+- One working sample question JSON file and one intentionally broken JSON file so I can see the error message.
+- A README that tells me what each file is for, how to open the app, how to make my own question file, and how to use the buttons and keyboard shortcuts.
+- A simple checklist I can follow to try the app: load a valid file, try an invalid file, answer and clear a question, mark one for review, refresh and check that progress returns, submit the test, and view the results.
+
+Build it in small understandable steps. Do not assume I already know programming. After creating each file, tell me its name and what it does. Keep the app simple; do not add accounts, paid tools, or online services.

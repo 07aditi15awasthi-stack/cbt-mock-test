@@ -1,0 +1,37 @@
+{
+  "title": "Sample Mock Test",
+  "duration_minutes": 10,
+  "marking": { "correct": 4, "wrong": -1 },
+  "questions": [
+    {
+      "subject": "Physics",
+      "text": "What is the SI unit of electric charge?",
+      "options": ["Volt", "Coulomb", "Ohm", "Tesla"],
+      "answer": 1
+    },
+    {
+      "subject": "Physics",
+      "text": "What is the SI unit of force?",
+      "options": ["Joule", "Newton", "Watt", "Pascal"],
+      "answer": 1
+    },
+    {
+      "subject": "Physics",
+      "text": "What is the approximate speed of light in vacuum?",
+      "options": ["3 x 10^8 m/s", "3 x 10^6 m/s", "3 x 10^5 m/s", "3 x 10^10 m/s"],
+      "answer": 0
+    },
+    {
+      "subject": "Maths",
+      "text": "What is the value of 2^5?",
+      "options": ["10", "16", "25", "32"],
+      "answer": 3
+    },
+    {
+      "subject": "Maths",
+      "text": "What is the derivative of x^2 with respect to x?",
+      "options": ["x", "2x", "x^2", "2"],
+      "answer": 1
+    }
+  ]
+}

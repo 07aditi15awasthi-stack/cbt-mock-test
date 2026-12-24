@@ -1,0 +1,22 @@
+{
+  "title": "Mock Test: 15 Questions",
+  "duration_minutes": 15,
+  "marking": { "correct": 4, "wrong": -1 },
+  "questions": [
+    { "subject": "Physics", "text": "SI unit of power?", "options": ["Joule", "Watt", "Newton", "Pascal"], "answer": 1 },
+    { "subject": "Physics", "text": "Which quantity is a vector?", "options": ["Speed", "Mass", "Velocity", "Time"], "answer": 2 },
+    { "subject": "Physics", "text": "Acceleration due to gravity on Earth is about?", "options": ["9.8 m/s^2", "98 m/s^2", "0.98 m/s^2", "19.6 m/s^2"], "answer": 0 },
+    { "subject": "Physics", "text": "Which colour of visible light has the longest wavelength?", "options": ["Violet", "Green", "Blue", "Red"], "answer": 3 },
+    { "subject": "Physics", "text": "Ohm's law relates voltage, current and?", "options": ["Resistance", "Power", "Charge", "Energy"], "answer": 0 },
+    { "subject": "Chemistry", "text": "Chemical symbol of sodium?", "options": ["So", "Sd", "Na", "S"], "answer": 2 },
+    { "subject": "Chemistry", "text": "pH of pure water at 25 C?", "options": ["0", "7", "10", "14"], "answer": 1 },
+    { "subject": "Chemistry", "text": "Which gas is most abundant in Earth's atmosphere?", "options": ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], "answer": 2 },
+    { "subject": "Chemistry", "text": "Atomic number of carbon?", "options": ["12", "6", "8", "14"], "answer": 1 },
+    { "subject": "Chemistry", "text": "Formula of table salt?", "options": ["NaCl", "KCl", "CaCl2", "NaOH"], "answer": 0 },
+    { "subject": "Maths", "text": "What is 15% of 200?", "options": ["20", "25", "30", "35"], "answer": 2 },
+    { "subject": "Maths", "text": "Value of sin 90 degrees?", "options": ["0", "0.5", "1", "-1"], "answer": 2 },
+    { "subject": "Maths", "text": "Sum of angles in a triangle?", "options": ["90 degrees", "180 degrees", "270 degrees", "360 degrees"], "answer": 1 },
+    { "subject": "Maths", "text": "Square root of 144?", "options": ["10", "11", "12", "14"], "answer": 2 },
+    { "subject": "Maths", "text": "Derivative of 5x with respect to x?", "options": ["x", "5x", "0", "5"], "answer": 3 }
+  ]
+}
